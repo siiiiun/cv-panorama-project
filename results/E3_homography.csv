@@ -1,0 +1,9 @@
+Pair,Model,Normalized,ReprojError_px
+0-1,4pt_RANSAC,False,49.254
+0-1,4pt_RANSAC,True,49.254
+0-1,Refit_All,False,49.67
+0-1,Refit_All,True,49.591
+1-2,4pt_RANSAC,False,10.553
+1-2,4pt_RANSAC,True,10.553
+1-2,Refit_All,False,9.791
+1-2,Refit_All,True,10.034
