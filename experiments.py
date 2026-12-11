@@ -1,5 +1,5 @@
 """
-experiments.py — 텀 프로젝트 2.3절 비교 실험 (E1a ~ E9) 자동 실행 및 표/그래프 생성
+experiments.py — 2.3 비교 실험 (E1a ~ E9) 자동 실행 및 표/그래프 생성
 """
 
 import os
@@ -51,16 +51,13 @@ def compute_reprojection_error(H, pairs):
     return float(np.mean(np.linalg.norm(proj - pts_b, axis=1)))
 
 
-# ==============================================================================
 # E1a: Harris vs SIFT 검출기 비교 (인접 프레임 및 1.5x, 2x, 3x 축소 쌍)
-# ==============================================================================
 def run_e1a(frames, out_dir):
     print("[E1a] Harris vs SIFT 검출기 비교 시작...")
     gray0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
     gray1 = cv2.cvtColor(frames[1], cv2.COLOR_BGR2GRAY)
 
     rows = []
-    # 1) 축소 복사본 쌍 (test_pairs.py 활용)
     for factor in FACTORS:
         small, T = downscaled_copy(gray0, factor)
         for det_name in ["Harris", "SIFT"]:
@@ -83,7 +80,6 @@ def run_e1a(frames, out_dir):
                 "Precision": round(float(ok.mean()) if len(ok) > 0 else 0.0, 4),
             })
 
-    # 2) 인접 프레임 쌍 (0-1)
     for det_name in ["Harris", "SIFT"]:
         kp_a = detect_harris(gray0) if det_name == "Harris" else detect_sift(gray0)[0]
         kp_b = detect_harris(gray1) if det_name == "Harris" else detect_sift(gray1)[0]
@@ -113,15 +109,12 @@ def run_e1a(frames, out_dir):
     print(df)
 
 
-# ==============================================================================
 # E1b: SIFT 기술자 개선 실험 (축소 + 15, 30, 90도 회전 쌍, Ablation Study)
-# ==============================================================================
 def run_e1b(frames, out_dir):
     print("[E1b] SIFT 기술자 개선 및 Ablation 실험 시작...")
     gray0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
     kp0, _ = detect_sift(gray0)
 
-    # 비교할 기술자 설정들 (단계를 하나씩 추가하고, 마지막 버전에서 하나씩 제거)
     configs = [
         ("1_Lecture_Baseline", dict(use_gaussian_window=False, use_clip_renorm=False, use_rootsift=False)),
         ("2_+GaussianWindow", dict(use_gaussian_window=True, use_clip_renorm=False, use_rootsift=False)),
@@ -163,9 +156,7 @@ def run_e1b(frames, out_dir):
     print(summary)
 
 
-# ==============================================================================
 # E2: Ratio Test 임계값 비교 (off / 0.6 / 0.75 / 0.9)
-# ==============================================================================
 def run_e2(frames, out_dir):
     print("[E2] Ratio Test 비교 시작...")
     gray0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
@@ -180,7 +171,6 @@ def run_e2(frames, out_dir):
         matches = match_features(desc0, desc1, ratio=ratio)
         _, inliers = ransac_homography(kp0, kp1, matches, num_iters=500, threshold=3.0)
         p = float(inliers.mean()) if len(inliers) > 0 else 0.01
-        # 이론적 RANSAC 필요 반복 횟수 N = log(1 - 0.99) / log(1 - p^4)
         p4 = max(1e-6, p ** 4)
         needed_iters = int(np.ceil(np.log(1.0 - 0.99) / np.log(1.0 - min(0.9999, p4))))
         rows.append({
@@ -203,9 +193,7 @@ def run_e2(frames, out_dir):
     print(df)
 
 
-# ==============================================================================
 # E3: 호모그래피 추정 비교 (4-점 vs 전체 인라이어 재적합, 좌표 정규화 유/무)
-# ==============================================================================
 def run_e3(frames, checkpoints_path, out_dir):
     print("[E3] 호모그래피(4-pt vs Refit, Normalization 유/무) 비교 시작...")
     if not os.path.exists(checkpoints_path):
@@ -253,9 +241,7 @@ def run_e3(frames, checkpoints_path, out_dir):
         print(summary)
 
 
-# ==============================================================================
 # E4: RANSAC 반복 횟수(20/100/500) 및 임계값 tau(1/3/10 px) 10회 실행 분산
-# ==============================================================================
 def run_e4(frames, out_dir):
     print("[E4] RANSAC 반복 횟수 및 임계값(tau) 10회 실행 분산 비교 시작...")
     gray0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
@@ -295,9 +281,7 @@ def run_e4(frames, out_dir):
     print(df)
 
 
-# ==============================================================================
-# E5: 워핑 방식 비교 (순방향 vs 역방향, 최근접 vs 이중선형 -> 구멍 개수)
-# ==============================================================================
+# E5: 워핑 방식 비교
 def run_e5(frames, out_dir):
     print("[E5] 워핑 방식 및 구멍(Hole) 개수 비교 시작...")
     gray0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
@@ -312,12 +296,11 @@ def run_e5(frames, out_dir):
     shape, T_off = compute_canvas_bounds([frames[0], frames[1]], [H, np.eye(3)])
     H_warp = T_off @ H
 
-    # 순방향 워핑과 역방향 워핑 비교
+    # 순방향과 역방향 비교
     fwd_img, fwd_mask = warp_forward(frames[0], H_warp, shape)
     inv_nn_img, inv_nn_mask = warp_inverse(frames[0], H_warp, shape, method="nearest")
     inv_bl_img, inv_bl_mask = warp_inverse(frames[0], H_warp, shape, method="bilinear")
 
-    # 유효한 변환 영역 내부(inv_bl_mask == True)에서 각 방식이 채우지 못한 빈 픽셀(구멍) 수 계산
     rows = [
         {"Method": "Forward", "FilledPixels": int(fwd_mask.sum()),
          "HolesInsideRegion": int((inv_bl_mask & (~fwd_mask)).sum())},
@@ -342,9 +325,7 @@ def run_e5(frames, out_dir):
     print(df)
 
 
-# ==============================================================================
 # E6: 블렌딩 대역 폭 비교 (0 / 10 / 50 / 200 px / 전체)
-# ==============================================================================
 def run_e6(frames, out_dir):
     print("[E6] 블렌딩 대역 폭 비교 시작...")
     gray0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
@@ -367,9 +348,7 @@ def run_e6(frames, out_dir):
     print("  [완료] E6 블렌딩 결과 이미지 저장 완료.")
 
 
-# ==============================================================================
 # 전체 파노라마 스티칭 (E7, E8, E9에서도 공통 활용)
-# ==============================================================================
 def build_panorama(frames, ref_mode="middle"):
     """주어진 프레임 리스트를 하나로 스티칭하고, 쌍별 인라이어 수와 캔버스 크기를 반환합니다."""
     pairwise_H = []

@@ -1,8 +1,5 @@
 """
-pick_checkpoints.py — 2.3절 체크 포인트(Check points) 수동 입력 보조 도구
-
-사용법:
-  python pick_checkpoints.py --frames set1_frames --out checkpoints.json
+pick_checkpoints.py — 2.3 체크 포인트(Check points)
 
 창이 열리면 왼쪽 이미지(frame_i)에서 물리적 특징점(창문 모서리, 표지판 등)을 1번 클릭하고,
 이어서 오른쪽 이미지(frame_{i+1})에서 같은 지점을 1번 클릭합니다.
@@ -35,7 +32,6 @@ def main():
         img_b = cv2.imread(paths[i + 1])
         h, w = img_a.shape[:2]
 
-        # 두 이미지를 나란히 붙여 화면에 표시
         canvas = np.hstack([img_a, img_b])
         pair_key = f"{i}-{i+1}"
         pts = []
@@ -60,7 +56,7 @@ def main():
 
         print(f"[{pair_key}] 왼쪽에서 점 선택 -> 오른쪽에서 같은 점 선택을 5번 반복하세요.")
         while len(pts) < 5:
-            if cv2.waitKey(50) & 0xFF == 27:  # ESC 누르면 종료
+            if cv2.waitKey(50) & 0xFF == 27:
                 break
         cv2.destroyAllWindows()
         checkpoints[pair_key] = pts

@@ -1,13 +1,3 @@
-"""
-main.py — 단일 명령줄 플래그로 파이프라인 및 비교 실험(E1a~E9)을 재현하는 실행 파일
-
-사용 예시:
-  python main.py --exp E1a --frames set1_frames
-  python main.py --exp E3  --frames set1_frames --checkpoints checkpoints.json
-  python main.py --exp E8  --frames set1_frames
-  python main.py --exp stitch --frames set1_frames --ref middle
-"""
-
 import os
 import argparse
 import cv2
