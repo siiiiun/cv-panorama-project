@@ -2,20 +2,20 @@
   "video": "set1.mp4",
   "set": 1,
   "fps": 30.0,
-  "frames": 469,
+  "frames": 520,
   "resolution": [
     1920,
     1080
   ],
   "hfov_deg_assumed": 70.0,
-  "sweep_deg_estimate": 52.2,
+  "sweep_deg_estimate": 65.4,
   "pan_speed_deg_per_s": {
-    "median": 3.33,
-    "p90": 4.18,
-    "max": 4.57
+    "median": 3.79,
+    "p90": 4.49,
+    "max": 6.05
   },
-  "sharpness_median": 1380.6,
-  "sharp_frames": 469,
+  "sharpness_median": 1298.5,
+  "sharp_frames": 520,
   "selection": {
     "mode": "every 60",
     "chosen_src_frames": [
@@ -26,7 +26,8 @@
       240,
       300,
       360,
-      420
+      420,
+      480
     ]
   },
   "long_side": 1280,
@@ -76,6 +77,12 @@
     {
       "file": "frame_007.jpg",
       "src_frame": 420,
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "frame_008.jpg",
+      "src_frame": 480,
       "width": 1280,
       "height": 720
     }

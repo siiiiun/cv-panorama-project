@@ -1,9 +1,9 @@
 Pair,Detector,Matches,Correct,Precision
-Downscale 1.5x,Harris,36,25,0.6944
-Downscale 1.5x,SIFT,20,10,0.5
-Downscale 2.0x,Harris,16,6,0.375
-Downscale 2.0x,SIFT,18,0,0.0
-Downscale 3.0x,Harris,18,2,0.1111
-Downscale 3.0x,SIFT,18,1,0.0556
-Adjacent 0-1,Harris,53,42,0.7925
-Adjacent 0-1,SIFT,40,27,0.675
+Downscale 1.5x,Harris,34,26,0.7647
+Downscale 1.5x,SIFT,23,8,0.3478
+Downscale 2.0x,Harris,11,4,0.3636
+Downscale 2.0x,SIFT,21,2,0.0952
+Downscale 3.0x,Harris,16,4,0.25
+Downscale 3.0x,SIFT,22,0,0.0
+Adjacent 0-1,Harris,53,33,0.6226
+Adjacent 0-1,SIFT,50,28,0.56
